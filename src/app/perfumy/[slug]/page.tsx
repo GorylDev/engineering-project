@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { privatePageRobots } from "@/config/site";
 import { previewPerfumes } from "@/modules/catalog/demo/preview-perfumes";
 import { PerfumeDetails } from "@/modules/catalog/ui/perfume-details";
 import { previewSearchHref } from "@/modules/search/preview-search";
@@ -16,7 +17,10 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: PerfumePageProps): Promise<Metadata> {
   const { slug } = await params;
   const perfume = previewPerfumes.find((entry) => entry.slug === slug);
-  return perfume ? { title: perfume.name, description: perfume.description } : {};
+  return {
+    ...(perfume && { title: perfume.name, description: perfume.description }),
+    robots: privatePageRobots,
+  };
 }
 
 export default async function PerfumePage({ params }: PerfumePageProps) {

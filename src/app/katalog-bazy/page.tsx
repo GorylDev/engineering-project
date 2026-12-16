@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { privatePageRobots } from "@/config/site";
 import { listDemonstrationPerfumes } from "@/modules/catalog/server/queries";
 
-export const metadata: Metadata = { title: "Katalog PostgreSQL", robots: { index: false } };
+export const metadata: Metadata = { title: "Katalog PostgreSQL", robots: privatePageRobots };
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -10,12 +11,14 @@ export default async function DatabaseCatalogPage() {
 
   return (
     <main id="tresc" tabIndex={-1} className="shell inner-page">
-      <h1>Katalog PostgreSQL</h1>
-      <p className="page-intro">Rekordy demonstracyjne odczytane po stronie serwera.</p>
+      <header className="page-heading">
+        <h1>Katalog PostgreSQL</h1>
+        <p className="page-intro">Rekordy demonstracyjne odczytane z bazy.</p>
+      </header>
       {perfumes.length === 0 ? (
-        <p className="empty-state">Nie ma jeszcze wpisów do wyświetlenia.</p>
+        <p className="empty-state database-list">Nie ma jeszcze wpisów do wyświetlenia.</p>
       ) : (
-        <ul className="guide-grid">
+        <ul className="guide-grid database-list">
           {perfumes.map((perfume) => (
             <li key={perfume.slug} className="guide-card">
               <p className="eyebrow">Wpis demonstracyjny</p>

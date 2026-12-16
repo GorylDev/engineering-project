@@ -69,10 +69,9 @@ test("układy od 360 px, polskie glify i zrzuty desktop oraz mobile", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const fonts = await page.evaluate(async () => {
     const sample = "ĄĆĘŁŃÓŚŹŻ ąćęłńóśźż";
-    const inter = await document.fonts.load('16px "Inter Variable"', sample);
-    const serif = await document.fonts.load('40px "Instrument Serif"', sample);
-    const italic = await document.fonts.load('italic 40px "Instrument Serif"', sample);
-    return [inter.length, serif.length, italic.length];
+    const text = await document.fonts.load('16px "DM Sans Variable"', sample);
+    const heading = await document.fonts.load('700 40px "Bricolage Grotesque Variable"', sample);
+    return [text.length, heading.length];
   });
   expect(fonts.every((count) => count >= 2)).toBe(true);
   await expectNoHorizontalOverflow(page);
@@ -102,4 +101,44 @@ test("układy od 360 px, polskie glify i zrzuty desktop oraz mobile", async ({ p
   await page.goto("/wybor");
   await expectNoHorizontalOverflow(page);
   await page.screenshot({ path: "test-results/visual/wizard-mobile.png", fullPage: true });
+
+  await page.goto("/przewodnik");
+  await expectNoHorizontalOverflow(page);
+  await page.screenshot({ path: "test-results/visual/guide-mobile.png", fullPage: true });
+
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto("/");
+    await expectNoHorizontalOverflow(page);
+    await page.goto("/szukaj?q=" + "a".repeat(80));
+    await expectNoHorizontalOverflow(page);
+  }
+});
+
+test("przewodnik jest dostępny z menu, a fikcyjne profile mają noindex", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Przejdź do treści" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+
+  await page
+    .getByRole("navigation", { name: "Menu główne" })
+    .getByRole("link", { name: "Przewodnik" })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Przewodnik po perfumach" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Przewodnik", exact: true }).first()).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await page.getByRole("link", { name: "Koncentracje", exact: true }).click();
+  await expect(page).toHaveURL(/\/przewodnik#koncentracje$/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /EDT i EDP/);
+
+  for (const path of ["/szukaj?q=bergamotka", "/perfumy/zielony-swit", "/wybor"]) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  }
 });

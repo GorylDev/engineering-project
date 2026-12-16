@@ -13,7 +13,7 @@ export function PerfumeDetails({
     <>
       <section className="perfume-details" aria-labelledby="perfume-title">
         <PerfumeArtwork family={perfume.family} />
-        <div>
+        <div className="detail-summary">
           <p className="eyebrow">Profil demonstracyjny</p>
           <h1 id="perfume-title">{perfume.name}</h1>
           <p className="page-intro">{perfume.description}</p>

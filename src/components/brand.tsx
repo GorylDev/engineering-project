@@ -4,9 +4,9 @@ export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Olfunara, strona główna">
       <span className="brand-mark" aria-hidden="true">
-        ✦
+        o<span>.</span>
       </span>
-      olfunara<span className="brand-dot">.</span>
+      olfunara
     </Link>
   );
 }

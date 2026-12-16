@@ -1,18 +1,27 @@
 import type { Metadata } from "next";
+import { privatePageRobots } from "@/config/site";
 import { ChoiceWizard } from "@/modules/search/ui/choice-wizard";
 
-export const metadata: Metadata = { title: "Pomóż mi wybrać" };
+export const metadata: Metadata = {
+  title: "Pomóż mi wybrać",
+  description: "Wybierz okazję i ulubiony typ zapachu w dwupytaniowym kreatorze perfum.",
+  robots: privatePageRobots,
+};
 
 export default function ChoicePage() {
   return (
-    <main id="tresc" tabIndex={-1} className="shell inner-page wizard-page">
-      <p className="eyebrow">Kreator demonstracyjny</p>
-      <h1>Pomóż mi wybrać</h1>
-      <p className="page-intro">
-        Dwa krótkie pytania pomogą zawęzić wybór w katalogu demonstracyjnym. Możesz pominąć każdą
-        odpowiedź.
-      </p>
-      <ChoiceWizard />
+    <main id="tresc" tabIndex={-1} className="shell inner-page">
+      <div className="wizard-layout">
+        <header className="page-heading wizard-heading">
+          <p className="eyebrow">Kreator demonstracyjny</p>
+          <h1>Pomóż mi wybrać</h1>
+          <p className="page-intro">
+            Wybierz okazję i ulubiony typ zapachu. Jeśli nie masz preferencji, możesz pominąć
+            pytanie.
+          </p>
+        </header>
+        <ChoiceWizard />
+      </div>
     </main>
   );
 }

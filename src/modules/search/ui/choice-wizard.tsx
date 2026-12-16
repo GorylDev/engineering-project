@@ -60,6 +60,11 @@ export function ChoiceWizard() {
       {step === 1 && <input type="hidden" name="occasion" value={answers.occasion} />}
       <p className="wizard-progress" aria-live="polite">
         Pytanie {step + 1} z {questions.length}
+        <span className="wizard-steps" aria-hidden="true">
+          {questions.map(({ field }, index) => (
+            <span key={field} data-complete={index <= step} />
+          ))}
+        </span>
       </p>
       <ViewTransition key={step}>
         <fieldset className="wizard-fieldset">

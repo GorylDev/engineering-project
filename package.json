@@ -37,10 +37,11 @@
     "postinstall": "prisma generate --config prisma.config.ts"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "5.3.2",
     "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "lucide-react": "1.92.0",
     "motion": "14.12.0",
     "next": "16.4.6",
     "pg": "8.23.1",

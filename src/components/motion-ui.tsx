@@ -9,6 +9,7 @@ export function ActionButton({ children, ...props }: HTMLMotionProps<"button">) 
   return (
     <motion.button
       type="button"
+      tabIndex={0}
       {...props}
       {...(reducedMotion || props.disabled ? {} : { whileTap: { scale: 0.98 } })}
       transition={{ duration: 0.12 }}
@@ -24,7 +25,7 @@ export function ViewTransition({ children }: { children: ReactNode }) {
   return (
     <motion.div
       initial={false}
-      animate={reducedMotion ? false : { opacity: [0.86, 1], y: [3, 0] }}
+      animate={reducedMotion ? { opacity: 1, y: 0 } : { opacity: [0.86, 1], y: [3, 0] }}
       transition={{ duration: 0.18, ease: "easeOut" }}
     >
       {children}

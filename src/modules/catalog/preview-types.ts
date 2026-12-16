@@ -3,6 +3,10 @@ export const families = {
   floral: "Kwiatowa",
   woody: "Drzewna",
   amber: "Ambrowa",
+  citrus: "Cytrusowa",
+  aquatic: "Wodna",
+  gourmand: "Gourmand",
+  spicy: "Korzenna",
 } as const;
 
 export const occasions = {
@@ -10,11 +14,17 @@ export const occasions = {
   work: "Do pracy",
   evening: "Na wieczór",
   outdoors: "Na ciepłe dni",
+  date: "Na randkę",
+  celebration: "Na uroczystość",
+  active: "Na trening",
+  cold: "Na chłodne dni",
 } as const;
 
 export const concentrations = {
   edt: "Woda toaletowa (EDT)",
   edp: "Woda perfumowana (EDP)",
+  edc: "Woda kolońska (EDC)",
+  parfum: "Ekstrakt perfum (Parfum)",
 } as const;
 
 export type PerfumePreview = {

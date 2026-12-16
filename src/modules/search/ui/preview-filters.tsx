@@ -6,7 +6,10 @@ import { motion, useReducedMotion } from "motion/react";
 import { useId, useRef, useState } from "react";
 import { ActionButton } from "@/components/motion-ui";
 import { concentrations, families, occasions } from "@/modules/catalog/preview-types";
-import type { PreviewFilters } from "../preview-search";
+import { readPreviewFilters, type PreviewFilters } from "../preview-search";
+import type { SearchOption } from "../suggestions";
+import { rememberFilters } from "./filter-history";
+import { SearchInput } from "./search-input";
 
 const selects = [
   { name: "family", label: "Rodzina zapachowa", options: families },
@@ -14,15 +17,40 @@ const selects = [
   { name: "concentration", label: "Koncentracja", options: concentrations },
 ] as const;
 
-function FilterForm({ filters, onSubmit }: { filters: PreviewFilters; onSubmit?: () => void }) {
+function FilterForm({
+  filters,
+  options,
+  onSubmit,
+}: {
+  filters: PreviewFilters;
+  options: SearchOption[];
+  onSubmit?: () => void;
+}) {
   const prefix = useId();
 
   return (
-    <Form action="/szukaj" className="filter-form" onSubmit={onSubmit}>
-      <label htmlFor={`${prefix}-q`}>
-        Nazwa perfum lub nuta
-        <input id={`${prefix}-q`} type="search" name="q" defaultValue={filters.q} maxLength={80} />
-      </label>
+    <Form
+      action="/szukaj"
+      className="filter-form"
+      onSubmit={(event) => {
+        const selected = readPreviewFilters(Object.fromEntries(new FormData(event.currentTarget)));
+        rememberFilters(
+          selected,
+          options.filter((item) => item.field === "note").map((item) => item.label),
+        );
+        onSubmit?.();
+      }}
+    >
+      <div>
+        <label htmlFor={`${prefix}-q`}>Nazwa perfum, nuta lub okazja</label>
+        <SearchInput
+          id={`${prefix}-q`}
+          name="q"
+          options={options}
+          initialValue={filters.q}
+          onApply={onSubmit}
+        />
+      </div>
       {selects.map(({ name, label, options }) => (
         <label htmlFor={`${prefix}-${name}`} key={name}>
           {label}
@@ -36,26 +64,26 @@ function FilterForm({ filters, onSubmit }: { filters: PreviewFilters; onSubmit?:
           </select>
         </label>
       ))}
-      <label htmlFor={`${prefix}-note`}>
-        Wymagana nuta
-        <input
+      <div>
+        <label htmlFor={`${prefix}-note`}>Wymagana nuta</label>
+        <SearchInput
           id={`${prefix}-note`}
           name="note"
-          defaultValue={filters.note}
-          maxLength={80}
+          options={options}
+          initialValue={filters.note}
           placeholder="np. wanilia"
         />
-      </label>
-      <label htmlFor={`${prefix}-exclude`}>
-        Wykluczona nuta
-        <input
+      </div>
+      <div>
+        <label htmlFor={`${prefix}-exclude`}>Wykluczona nuta</label>
+        <SearchInput
           id={`${prefix}-exclude`}
           name="exclude"
-          defaultValue={filters.exclude}
-          maxLength={80}
+          options={options}
+          initialValue={filters.exclude}
           placeholder="np. piżmo"
         />
-      </label>
+      </div>
       <div className="filter-actions">
         <ActionButton type="submit" className="button button-primary">
           Zastosuj filtry
@@ -72,9 +100,11 @@ function FilterForm({ filters, onSubmit }: { filters: PreviewFilters; onSubmit?:
 
 export function PreviewFiltersPanel({
   filters,
+  options,
   activeCount,
 }: {
   filters: PreviewFilters;
+  options: SearchOption[];
   activeCount: number;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -87,13 +117,13 @@ export function PreviewFiltersPanel({
     <>
       <aside className="filters-sidebar" aria-label="Filtry wyszukiwania">
         <h2>Filtry</h2>
-        <FilterForm filters={filters} />
+        <FilterForm filters={filters} options={options} />
       </aside>
       <div className="filters-mobile">
         <ActionButton
           className="button button-outline filters-trigger"
           aria-haspopup="dialog"
-          aria-label={`Filtry, aktywne warunki: ${activeCount}`}
+          aria-label={`Filtry ${activeCount} – liczba aktywnych warunków`}
           onClick={() => {
             dialog.current?.showModal();
             setIsOpen(true);
@@ -130,7 +160,11 @@ export function PreviewFiltersPanel({
               </button>
             </div>
             <p className="filters-count">Aktywne warunki: {activeCount}</p>
-            <FilterForm filters={filters} onSubmit={() => dialog.current?.close()} />
+            <FilterForm
+              filters={filters}
+              options={options}
+              onSubmit={() => dialog.current?.close()}
+            />
           </motion.div>
         </dialog>
       </div>

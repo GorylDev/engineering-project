@@ -1,0 +1,192 @@
+.bottle-viewer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: radial-gradient(
+    ellipse at 30% 20%,
+    #fffcf8 0%,
+    var(--art) 57%,
+    var(--highlight) 130%
+  );
+  color: var(--plum);
+}
+.bottle-stage {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  perspective: 80rem;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.bottle-stage:active {
+  cursor: grabbing;
+}
+.bottle-stage::before {
+  content: "";
+  position: absolute;
+  width: min(60cqh, 65cqw);
+  height: 8%;
+  bottom: 5%;
+  background: radial-gradient(ellipse, var(--glass), transparent 70%);
+  opacity: 0.46;
+}
+.bottle-model {
+  font-size: min(4.3cqh, 4cqw);
+  position: relative;
+  width: 10em;
+  height: 11em;
+  top: 12%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+@container (height < 23rem) {
+  .bottle-model {
+    font-size: min(3.95cqh, 4cqw);
+    top: 17%;
+  }
+}
+.bottle-box {
+  position: absolute;
+  width: var(--width);
+  height: var(--height);
+  left: calc(50% - var(--width) / 2);
+  transform-style: preserve-3d;
+}
+.glass-body {
+  --width: 10em;
+  --height: 11em;
+  --depth: 4.7em;
+  --paint: var(--glass);
+  --light: var(--highlight);
+}
+.cap {
+  --width: 4.6em;
+  --height: 3.4em;
+  --depth: 3.8em;
+  --paint: #231921;
+  --light: #644b5c;
+  top: -4.6em;
+}
+.collar {
+  --width: 3.35em;
+  --height: 1.2em;
+  --depth: 2.9em;
+  --paint: #916337;
+  --light: #ffe4ad;
+  top: -1.2em;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  border: 0.04em solid #ffffff63;
+  background: linear-gradient(
+    100deg,
+    var(--light),
+    var(--paint) 7%,
+    var(--light) 17%,
+    var(--paint) 54%,
+    color-mix(in srgb, var(--paint), black 24%) 91%,
+    var(--light)
+  );
+  box-shadow:
+    inset 0 0.28em 0.12em #fff3,
+    inset 0 -0.32em 0.1em #16051b33;
+}
+.glass-body .face {
+  box-shadow:
+    inset 0 0 0 0.27em #fff2,
+    inset 0 -0.72em 0.28em #fff4,
+    inset 0 0.8em 0.4em #ffffff36;
+}
+.face.front {
+  transform: translateZ(calc(var(--depth) / 2));
+}
+.face.back {
+  transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+  color: #fff6e3;
+  font: 700 1em var(--font-display);
+}
+.face.left,
+.face.right {
+  width: var(--depth);
+  left: calc((var(--width) - var(--depth)) / 2);
+  filter: brightness(0.85);
+}
+.face.right {
+  transform: rotateY(90deg) translateZ(calc(var(--width) / 2));
+}
+.face.left {
+  transform: rotateY(-90deg) translateZ(calc(var(--width) / 2));
+}
+.face.top,
+.face.bottom {
+  height: var(--depth);
+  top: calc((var(--height) - var(--depth)) / 2);
+  background: linear-gradient(30deg, var(--light), var(--paint));
+}
+.face.top {
+  transform: rotateX(90deg) translateZ(calc(var(--height) / 2));
+}
+.face.bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--height) / 2));
+}
+.bottle-label {
+  display: grid;
+  text-align: center;
+  place-content: center;
+  width: 7.3em;
+  height: 6em;
+  padding: 0.42em;
+  background: #fff6e8;
+  outline: 0.06em solid #bb9262;
+  outline-offset: -0.27em;
+  font-family: var(--font-display);
+  box-shadow: 0 0.2em 0.45em #2006122e;
+}
+.bottle-label b {
+  font-size: 2em;
+  line-height: 1.2;
+  letter-spacing: -0.08em;
+}
+.bottle-label span {
+  font-size: 0.76em;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+  line-height: 1.2;
+  margin-top: 0.5em;
+}
+.viewer-controls {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  width: min(21rem, 94%);
+  margin-bottom: 0.75rem;
+  padding-left: 1rem;
+  background: var(--surface);
+  border-radius: 2rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  gap: 0.625rem;
+}
+.viewer-controls input {
+  flex: 1;
+  min-width: 0;
+  height: 2.75rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.viewer-controls button {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.viewer-controls button:hover {
+  background: var(--tint);
+}

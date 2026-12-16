@@ -10,9 +10,11 @@ import {
   filterPerfumePreviews,
   previewSearchHref,
   readPreviewFilters,
+  resultsPage,
   type PreviewFilters,
 } from "@/modules/search/preview-search";
 import { PreviewFiltersPanel } from "@/modules/search/ui/preview-filters";
+import { searchOptions } from "@/modules/search/preview-options";
 
 export const metadata: Metadata = {
   title: "Wyszukiwanie zaawansowane",
@@ -37,11 +39,13 @@ export default async function SearchPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const filters = readPreviewFilters(await searchParams);
+  const params = await searchParams;
+  const filters = readPreviewFilters(params);
   const perfumes = filterPerfumePreviews(previewPerfumes, filters);
+  const page = resultsPage(perfumes, params.page);
   const labels = getFilterLabels(filters);
   const active = filterKeys.filter((key) => filters[key]);
-  const queryKey = previewSearchHref(filters);
+  const queryKey = previewSearchHref(filters, page.current);
 
   return (
     <main id="tresc" tabIndex={-1} className="shell inner-page">
@@ -53,7 +57,12 @@ export default async function SearchPage({
         </p>
       </header>
       <div className="search-layout">
-        <PreviewFiltersPanel key={queryKey} filters={filters} activeCount={active.length} />
+        <PreviewFiltersPanel
+          key={queryKey}
+          filters={filters}
+          activeCount={active.length}
+          options={searchOptions}
+        />
         <section className="search-results" aria-labelledby="results-title">
           <div className="results-heading">
             <h2 id="results-title">Wyniki</h2>
@@ -76,7 +85,7 @@ export default async function SearchPage({
           <ViewTransition key={queryKey}>
             {perfumes.length > 0 ? (
               <div className="perfume-grid results-grid">
-                {perfumes.map((perfume) => (
+                {page.items.map((perfume) => (
                   <PerfumeCard key={perfume.slug} perfume={perfume} />
                 ))}
               </div>
@@ -90,6 +99,20 @@ export default async function SearchPage({
               </div>
             )}
           </ViewTransition>
+          {page.count > 1 && (
+            <nav className="pagination" aria-label="Strony wyników">
+              {Array.from({ length: page.count }, (_, index) => (
+                <Link
+                  key={index}
+                  href={previewSearchHref(filters, index + 1) + "#results-title"}
+                  aria-label={`Strona ${index + 1}`}
+                  aria-current={page.current === index + 1 ? "page" : undefined}
+                >
+                  {index + 1}
+                </Link>
+              ))}
+            </nav>
+          )}
         </section>
       </div>
     </main>

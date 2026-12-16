@@ -45,6 +45,11 @@ export default function GuidePage() {
               cytrusami i zielenią, kwiatowe z jaśminem lub piwonią, drzewne z cedrem lub
               sandałowcem, a ambrowe z ciepłymi przyprawami i żywicami.
             </p>
+            <p>
+              W katalogu znajdziesz też kompozycje cytrusowe z limonką lub grejpfrutem, wodne z
+              nutami morskimi, korzenne z imbirem lub cynamonem oraz gourmand, które przypominają
+              słodycze, kawę i desery.
+            </p>
           </section>
           <section id="koncentracje" className="guide-card">
             <h2>EDT i EDP</h2>
@@ -53,6 +58,7 @@ export default function GuidePage() {
               substancji zapachowych. O trwałości decydują także skład kompozycji i to, jak rozwija
               się ona na skórze.
             </p>
+            <p>W filtrach EDC oznacza wodę kolońską, a Parfum oznacza ekstrakt perfum.</p>
           </section>
           <Link href="/szukaj" className="button button-primary">
             Wypróbuj filtry w katalogu <span aria-hidden="true">→</span>

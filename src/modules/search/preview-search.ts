@@ -10,7 +10,7 @@ export type PreviewFilters = {
   note: string;
   exclude: string;
 };
-type RawFilters = Record<string, string | string[] | undefined>;
+type RawFilters = Record<string, unknown>;
 
 const textLimit = 80;
 
@@ -33,15 +33,16 @@ export function readPreviewFilters(params: RawFilters): PreviewFilters {
   };
 }
 
-export function previewSearchHref(filters: Partial<PreviewFilters> = {}) {
+export function previewSearchHref(filters: Partial<PreviewFilters> = {}, page = 1) {
   const params = new URLSearchParams();
   for (const key of filterKeys) {
     if (filters[key]) params.set(key, filters[key]);
   }
+  if (page > 1) params.set("page", String(page));
   return params.size ? `/szukaj?${params}` : "/szukaj";
 }
 
-function normalize(value: string) {
+export function normalize(value: string) {
   return value.toLocaleLowerCase("pl").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ł", "l");
 }
 
@@ -51,8 +52,17 @@ export function filterPerfumePreviews(perfumes: PerfumePreview[], filters: Previ
   const exclude = normalize(filters.exclude);
 
   return perfumes.filter((perfume) => {
-    const notes = Object.values(perfume.notes).map(normalize);
-    const searchable = [normalize(perfume.name), ...notes].join(" ");
+    const rawNotes = Object.values(perfume.notes);
+    const notes = rawNotes.map(normalize);
+    const searchable = normalize(
+      [
+        perfume.name,
+        families[perfume.family],
+        concentrations[perfume.concentration],
+        ...perfume.occasions.map((key) => occasions[key]),
+        ...rawNotes,
+      ].join(" "),
+    );
 
     return (
       (!filters.family || perfume.family === filters.family) &&
@@ -63,4 +73,12 @@ export function filterPerfumePreviews(perfumes: PerfumePreview[], filters: Previ
       (!exclude || !notes.some((entry) => entry.includes(exclude)))
     );
   });
+}
+
+export function resultsPage(perfumes: PerfumePreview[], page: RawFilters[string]) {
+  const size = 12;
+  const count = Math.max(1, Math.ceil(perfumes.length / size));
+  const requested = typeof page === "string" && /^\d+$/.test(page) ? Number(page) : 1;
+  const current = Math.max(1, Math.min(requested, count));
+  return { current, count, items: perfumes.slice((current - 1) * size, current * size) };
 }

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { concentrations, families, occasions, type PerfumePreview } from "../preview-types";
 import { PerfumeArtwork } from "./perfume-card";
+import { HeroViewer } from "./hero-viewer";
+import { previewSearchHref } from "@/modules/search/preview-search";
 
 export function PerfumeDetails({
   perfume,
@@ -12,7 +14,9 @@ export function PerfumeDetails({
   return (
     <>
       <section className="perfume-details" aria-labelledby="perfume-title">
-        <PerfumeArtwork family={perfume.family} />
+        <HeroViewer perfume={{ family: perfume.family, name: perfume.name }}>
+          <PerfumeArtwork family={perfume.family} />
+        </HeroViewer>
         <div className="detail-summary">
           <p className="eyebrow">Profil demonstracyjny</p>
           <h1 id="perfume-title">{perfume.name}</h1>
@@ -43,15 +47,27 @@ export function PerfumeDetails({
         <dl className="guide-grid detail-notes">
           <div className="guide-card">
             <dt>Otwarcie</dt>
-            <dd>{perfume.notes.opening}</dd>
+            <dd>
+              <Link className="text-link" href={previewSearchHref({ note: perfume.notes.opening })}>
+                {perfume.notes.opening}
+              </Link>
+            </dd>
           </div>
           <div className="guide-card">
             <dt>Serce</dt>
-            <dd>{perfume.notes.heart}</dd>
+            <dd>
+              <Link className="text-link" href={previewSearchHref({ note: perfume.notes.heart })}>
+                {perfume.notes.heart}
+              </Link>
+            </dd>
           </div>
           <div className="guide-card">
             <dt>Baza</dt>
-            <dd>{perfume.notes.base}</dd>
+            <dd>
+              <Link className="text-link" href={previewSearchHref({ note: perfume.notes.base })}>
+                {perfume.notes.base}
+              </Link>
+            </dd>
           </div>
         </dl>
       </section>

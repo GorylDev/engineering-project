@@ -1,11 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BriefcaseBusiness, CalendarDays, Moon, Sun, ArrowUpRight } from "lucide-react";
+import { StoreSection } from "@/components/store";
 import heroImage from "../../public/olfunara-flakon.webp";
 import { publicPageMetadata, siteDescription, siteTitle } from "@/config/site";
 import { previewPerfumes } from "@/modules/catalog/demo/preview-perfumes";
 import { occasions } from "@/modules/catalog/preview-types";
 import { PerfumeCard } from "@/modules/catalog/ui/perfume-card";
-import { previewSearchHref } from "@/modules/search/preview-search";
+import { FeaturedPerfumes } from "@/modules/catalog/ui/featured-perfumes";
+import { HeroViewer } from "@/modules/catalog/ui/hero-viewer";
+import { OccasionLink } from "@/modules/search/ui/occasion-link";
 import { SearchBox } from "@/modules/search/ui/search-box";
 
 export const metadata = {
@@ -14,10 +18,10 @@ export const metadata = {
 };
 
 const occasionCards = [
-  { value: "everyday", symbol: "✳", description: "Od kawy po spacer" },
-  { value: "work", symbol: "◇", description: "Do wspólnej przestrzeni" },
-  { value: "evening", symbol: "☾", description: "Na kolację i wyjście" },
-  { value: "outdoors", symbol: "☀", description: "Gdy przydaje się lekkość" },
+  { value: "everyday", Icon: CalendarDays, description: "Od kawy po spacer" },
+  { value: "work", Icon: BriefcaseBusiness, description: "Do biura i na spotkania" },
+  { value: "evening", Icon: Moon, description: "Na kolację i wyjście" },
+  { value: "outdoors", Icon: Sun, description: "Gdy liczy się lekkość" },
 ] as const;
 
 export default function HomePage() {
@@ -30,8 +34,7 @@ export default function HomePage() {
             Znajdź <span>swój zapach.</span>
           </h1>
           <p className="hero-description">
-            Masz ulubioną nutę lub okazję na myśli? Przeszukaj przykładowe kompozycje i zobacz, co
-            do Ciebie pasuje.
+            Wpisz ulubioną nutę lub wybierz okazję. Odkrywaj perfumy w katalogu demonstracyjnym.
           </p>
           <SearchBox />
           <div className="hero-actions">
@@ -40,14 +43,14 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="hero-image">
+        <HeroViewer>
           <Image
             src={heroImage}
             alt=""
             sizes="(min-width: 1280px) 560px, (min-width: 800px) 44vw, 94vw"
             preload
           />
-        </div>
+        </HeroViewer>
       </section>
 
       <section id="odkrywaj" className="home-section" aria-labelledby="occasions-title">
@@ -58,20 +61,18 @@ export default function HomePage() {
           </Link>
         </div>
         <ul className="occasion-grid">
-          {occasionCards.map(({ value, symbol, description }) => (
+          {occasionCards.map(({ value, Icon, description }) => (
             <li key={value}>
-              <Link className="occasion-card" href={previewSearchHref({ occasion: value })}>
+              <OccasionLink occasion={value}>
                 <span className="occasion-icon" aria-hidden="true">
-                  {symbol}
+                  <Icon size={31} strokeWidth={1.8} />
                 </span>
                 <span>
                   <strong>{occasions[value]}</strong>
                   <small>{description}</small>
                 </span>
-                <span className="occasion-arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
+                <ArrowUpRight size={19} className="occasion-arrow" aria-hidden="true" />
+              </OccasionLink>
             </li>
           ))}
         </ul>
@@ -82,17 +83,20 @@ export default function HomePage() {
           <div>
             <p className="eyebrow">Katalog demonstracyjny</p>
             <h2 id="examples-title">Poznaj różne kompozycje</h2>
-            <p>Cztery fikcyjne profile do wypróbowania katalogu.</p>
+            <p>
+              W katalogu znajdziesz {previewPerfumes.length} fikcyjnych kompozycji w ośmiu rodzinach
+              zapachowych.
+            </p>
           </div>
           <Link href="/szukaj" className="button button-outline">
             Otwórz katalog <span aria-hidden="true">→</span>
           </Link>
         </div>
-        <div className="perfume-grid">
-          {previewPerfumes.map((perfume) => (
+        <FeaturedPerfumes
+          cards={previewPerfumes.slice(0, 12).map((perfume) => (
             <PerfumeCard key={perfume.slug} perfume={perfume} />
           ))}
-        </div>
+        />
       </section>
 
       <div className="home-resources">
@@ -118,6 +122,7 @@ export default function HomePage() {
           <p>Wersja demonstracyjna nie zawiera ofert sprzedaży.</p>
         </section>
       </div>
+      <StoreSection />
     </main>
   );
 }

@@ -14,7 +14,7 @@ const databaseUrl = assertLocalDatabase(
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  testMatch: "catalog.spec.ts",
+  testMatch: ["catalog.spec.ts", "preview.spec.ts"],
   fullyParallel: false,
   workers: 1,
   forbidOnly: true,

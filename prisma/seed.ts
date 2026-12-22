@@ -1,7 +1,7 @@
 import { loadProjectEnvironment } from "../scripts/lib/environment";
 import { assertLocalDatabase } from "../scripts/lib/database-safety";
 import { createDatabaseClient } from "../src/server/database-client";
-import { seedDemonstrationPerfume } from "../src/modules/catalog/server/demo-data";
+import { seedDemoCatalog } from "../src/modules/catalog/server/demo-data";
 
 loadProjectEnvironment();
 
@@ -17,8 +17,8 @@ async function main() {
   );
   const database = createDatabaseClient(connectionString);
   try {
-    await seedDemonstrationPerfume(database);
-    console.info("Zapisano demonstracyjny wpis katalogu; ponowienie nie tworzy duplikatu.");
+    const { added, preserved } = await seedDemoCatalog(database);
+    console.info(`Dodano ${added} profili demonstracyjnych. Zachowano ${preserved} istniejących.`);
   } finally {
     await database.$disconnect();
   }

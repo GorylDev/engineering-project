@@ -1,9 +1,11 @@
 import Form from "next/form";
 import { ActionButton } from "@/components/motion-ui";
-import { searchOptions } from "../preview-options";
+import { getCatalog } from "@/modules/catalog/server/queries";
+import { buildSearchOptions } from "../preview-options";
 import { SearchInput } from "./search-input";
 
-export function SearchBox() {
+export async function SearchBox() {
+  const searchOptions = buildSearchOptions(await getCatalog());
   return (
     <Form action="/szukaj" className="hero-search" role="search">
       <label htmlFor="home-query">Nazwa perfum, nuta lub okazja</label>

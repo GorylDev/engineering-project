@@ -28,7 +28,10 @@ export function PerfumeCard({ perfume }: { perfume: PerfumePreview }) {
             </span>
           </h3>
           <p className="perfume-card-notes">
-            {perfume.notes.opening} · {perfume.notes.heart}
+            {perfume.notes
+              .slice(0, 2)
+              .map((note) => note.name)
+              .join(" · ") || "Brak opisanych nut"}
           </p>
         </div>
       </Link>

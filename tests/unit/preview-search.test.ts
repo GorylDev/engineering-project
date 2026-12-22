@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { previewPerfumes } from "@/modules/catalog/demo/preview-perfumes";
+import { toPreview } from "@/modules/catalog/demo/preview";
+import { demoPerfumes } from "@/modules/catalog/demo/preview-perfumes";
 import { concentrations, families, occasions } from "@/modules/catalog/preview-types";
-import { searchOptions } from "@/modules/search/preview-options";
+import { buildSearchOptions } from "@/modules/search/preview-options";
 import {
   filterPerfumePreviews,
   readPreviewFilters,
@@ -9,13 +10,16 @@ import {
 } from "@/modules/search/preview-search";
 import { suggest } from "@/modules/search/suggestions";
 
+const previewPerfumes = demoPerfumes.map(toPreview);
+const searchOptions = buildSearchOptions(previewPerfumes);
+
 describe("katalog demonstracyjny", () => {
   it("każdy profil ma unikatowy adres, nazwę oraz trzy różne nuty", () => {
     expect(new Set(previewPerfumes.map(({ slug }) => slug)).size).toBe(previewPerfumes.length);
     expect(new Set(previewPerfumes.map(({ name }) => name)).size).toBe(previewPerfumes.length);
     for (const perfume of previewPerfumes) {
       expect(perfume.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-      expect(new Set(Object.values(perfume.notes)).size).toBe(3);
+      expect(new Set(perfume.notes.map((note) => note.name)).size).toBe(3);
       expect(perfume.occasions.length).toBeGreaterThan(0);
     }
   });
@@ -47,6 +51,10 @@ describe("katalog demonstracyjny", () => {
     expect(filterPerfumePreviews(previewPerfumes, { ...filters, exclude: "bergamotka" })).toEqual(
       [],
     );
+  });
+  it("brak danych nie potwierdza wykluczenia", () => {
+    const incomplete = previewPerfumes.map((profile) => ({ ...profile, notesComplete: false }));
+    expect(filterPerfumePreviews(incomplete, readPreviewFilters({ exclude: "cedr" }))).toEqual([]);
   });
   it("pomija nieznane wartości i powtórzone parametry URL", () => {
     expect(

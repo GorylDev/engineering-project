@@ -7,6 +7,8 @@ import { ActionButton, ViewTransition } from "@/components/motion-ui";
 export function FeaturedPerfumes({ cards }: { cards: ReactNode[] }) {
   const [page, setPage] = useState(0);
   const pages = Math.ceil(cards.length / 4);
+  if (!cards.length) return null;
+  if (pages === 1) return <div className="perfume-grid">{cards}</div>;
   return (
     <>
       <ViewTransition key={page}>

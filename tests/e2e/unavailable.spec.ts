@@ -13,20 +13,24 @@ test("żywotność procesu nie udaje sprawnego połączenia bazy", async ({ requ
   expect(await response.json()).toEqual({ status: "ok" });
 });
 
-test("błąd katalogu ma bezpieczny komunikat i możliwość ponowienia", async ({ page }) => {
-  const response = await page.goto("/katalog-bazy");
-  await expect(
-    page.getByRole("heading", { name: "Nie możemy teraz wczytać katalogu" }),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Spróbuj ponownie" })).toBeVisible();
-  const body = await page.locator("body").innerText();
-  expect(body).not.toMatch(
-    /DATABASE_URL|postgresql:\/\/|Prisma|unavailable:unavailable|stack trace/i,
-  );
-  expect(await response?.text()).not.toMatch(
-    /postgresql:\/\/|unavailable:unavailable|DATABASE_URL/,
-  );
-});
+for (const path of ["/katalog-bazy", "/", "/szukaj", "/wybor", "/perfumy/zielony-swit"]) {
+  test(`błąd katalogu na ${path} ma bezpieczny komunikat i możliwość ponowienia`, async ({
+    page,
+  }) => {
+    const response = await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: "Nie możemy teraz wczytać katalogu" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Spróbuj ponownie" })).toBeVisible();
+    const body = await page.locator("body").innerText();
+    expect(body).not.toMatch(
+      /DATABASE_URL|postgresql:\/\/|Prisma|unavailable:unavailable|stack trace/i,
+    );
+    expect(await response?.text()).not.toMatch(
+      /postgresql:\/\/|unavailable:unavailable|DATABASE_URL/,
+    );
+  });
+}
 
 test("nieznany adres ma stronę 404", async ({ page }) => {
   const response = await page.goto("/nieistniejaca-strona");

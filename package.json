@@ -29,6 +29,7 @@
     "test:e2e:errors": "pnpm build && playwright test --config playwright.errors.config.ts",
     "db:migrate": "node --conditions=react-server --import tsx scripts/database.ts migrate",
     "db:seed": "node --conditions=react-server --import tsx scripts/database.ts seed",
+    "db:test:migrate": "node --conditions=react-server --import tsx scripts/database.ts migrate-test",
     "db:test:prepare": "node --conditions=react-server --import tsx scripts/database.ts prepare-test",
     "db:test:reset": "node --conditions=react-server --import tsx scripts/database.ts reset-test",
     "db:generate": "prisma generate --config prisma.config.ts",

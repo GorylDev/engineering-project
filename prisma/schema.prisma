@@ -7,13 +7,201 @@ datasource db {
   provider = "postgresql"
 }
 
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum NoteCoverage {
+  UNKNOWN
+  PARTIAL
+  COMPLETE
+}
+
+enum NotePhase {
+  OPENING
+  HEART
+  BASE
+}
+
+enum Packaging {
+  BOTTLE
+  REFILL
+  SAMPLE
+  TESTER
+}
+
+enum ProductCondition {
+  NEW
+  OPENED
+  USED
+}
+
+model SourceRecord {
+  code       String           @id @db.VarChar(80)
+  label      String           @db.VarChar(200)
+  url        String?          @db.VarChar(2048)
+  usageBasis String?          @db.VarChar(500)
+  checkedAt  DateTime?        @db.Timestamptz(3)
+  isDemo     Boolean
+  perfumes   Perfume[]
+  assets     MediaAsset[]
+  variants   ProductVariant[]
+}
+
+model Brand {
+  id       String    @id @default(uuid()) @db.Uuid
+  slug     String    @unique @db.VarChar(120)
+  name     String    @db.VarChar(120)
+  perfumes Perfume[]
+}
+
 model Perfume {
-  id          String   @id @default(uuid()) @db.Uuid
-  slug        String   @unique @db.VarChar(120)
-  name        String   @db.VarChar(120)
-  description String   @db.VarChar(1000)
-  isDemo      Boolean  @default(true)
-  sourceLabel String   @db.VarChar(200)
-  createdAt   DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  id                String            @id @default(uuid()) @db.Uuid
+  slug              String            @unique @db.VarChar(120)
+  name              String            @db.VarChar(120)
+  description       String            @db.VarChar(1000)
+  status            PublicationStatus @default(DRAFT)
+  sortOrder         Int               @default(0)
+  noteCoverage      NoteCoverage      @default(UNKNOWN)
+  sourceCode        String            @db.VarChar(80)
+  source            SourceRecord      @relation(fields: [sourceCode], references: [code], onDelete: Restrict)
+  brandId           String?           @db.Uuid
+  brand             Brand?            @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  familyCode        String?           @db.VarChar(40)
+  family            FragranceFamily?  @relation(fields: [familyCode], references: [code], onDelete: Restrict)
+  concentrationCode String?           @db.VarChar(40)
+  concentration     Concentration?    @relation(fields: [concentrationCode], references: [code], onDelete: Restrict)
+  createdAt         DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime          @updatedAt @db.Timestamptz(3)
+  notes             PerfumeNote[]
+  occasions         PerfumeOccasion[]
+  accords           PerfumeAccord[]
+  seasons           PerfumeSeason[]
+  variants          ProductVariant[]
+  assets            MediaAsset[]
+
+  @@index([status, sortOrder, slug])
+  @@index([sourceCode])
+  @@index([brandId])
+  @@index([familyCode])
+  @@index([concentrationCode])
+}
+
+model Note {
+  id       Int           @id @default(autoincrement())
+  name     String        @unique @db.VarChar(100)
+  aliases  NoteAlias[]
+  perfumes PerfumeNote[]
+}
+
+model NoteAlias {
+  name   String @id @db.VarChar(100)
+  noteId Int
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
+}
+
+model PerfumeNote {
+  perfumeId String     @db.Uuid
+  noteId    Int
+  phase     NotePhase?
+  position  Int
+  perfume   Perfume    @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  note      Note       @relation(fields: [noteId], references: [id], onDelete: Restrict)
+
+  @@id([perfumeId, noteId])
+  @@unique([perfumeId, position])
+  @@index([noteId, perfumeId])
+}
+
+model FragranceFamily {
+  code     String    @id @db.VarChar(40)
+  name     String    @unique @db.VarChar(100)
+  perfumes Perfume[]
+}
+
+model Concentration {
+  code     String    @id @db.VarChar(40)
+  name     String    @unique @db.VarChar(100)
+  perfumes Perfume[]
+}
+
+model Occasion {
+  code     String            @id @db.VarChar(40)
+  name     String            @unique @db.VarChar(100)
+  perfumes PerfumeOccasion[]
+}
+
+model PerfumeOccasion {
+  perfumeId    String   @db.Uuid
+  occasionCode String   @db.VarChar(40)
+  position     Int
+  perfume      Perfume  @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  occasion     Occasion @relation(fields: [occasionCode], references: [code], onDelete: Restrict)
+
+  @@id([perfumeId, occasionCode])
+  @@unique([perfumeId, position])
+  @@index([occasionCode, perfumeId])
+}
+
+model Season {
+  code     String          @id @db.VarChar(40)
+  name     String          @unique @db.VarChar(100)
+  perfumes PerfumeSeason[]
+}
+
+model PerfumeSeason {
+  perfumeId  String  @db.Uuid
+  seasonCode String  @db.VarChar(40)
+  perfume    Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  season     Season  @relation(fields: [seasonCode], references: [code], onDelete: Restrict)
+
+  @@id([perfumeId, seasonCode])
+  @@index([seasonCode, perfumeId])
+}
+
+model Accord {
+  code     String          @id @db.VarChar(40)
+  name     String          @unique @db.VarChar(100)
+  perfumes PerfumeAccord[]
+}
+
+model PerfumeAccord {
+  perfumeId  String  @db.Uuid
+  accordCode String  @db.VarChar(40)
+  perfume    Perfume @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  accord     Accord  @relation(fields: [accordCode], references: [code], onDelete: Restrict)
+
+  @@id([perfumeId, accordCode])
+  @@index([accordCode, perfumeId])
+}
+
+model ProductVariant {
+  id         String           @id @default(uuid()) @db.Uuid
+  perfumeId  String           @db.Uuid
+  perfume    Perfume          @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  volumeMl   Decimal          @db.Decimal(8, 2)
+  packaging  Packaging
+  condition  ProductCondition
+  sourceCode String           @db.VarChar(80)
+  source     SourceRecord     @relation(fields: [sourceCode], references: [code], onDelete: Restrict)
+
+  @@unique([perfumeId, volumeMl, packaging, condition])
+  @@index([sourceCode])
+}
+
+model MediaAsset {
+  id         String       @id @default(uuid()) @db.Uuid
+  perfumeId  String       @db.Uuid
+  perfume    Perfume      @relation(fields: [perfumeId], references: [id], onDelete: Cascade)
+  path       String       @db.VarChar(500)
+  altText    String       @db.VarChar(250)
+  sourceCode String       @db.VarChar(80)
+  source     SourceRecord @relation(fields: [sourceCode], references: [code], onDelete: Restrict)
+
+  @@unique([perfumeId, path])
+  @@index([sourceCode])
 }

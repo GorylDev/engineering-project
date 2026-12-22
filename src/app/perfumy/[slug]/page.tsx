@@ -2,21 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { privatePageRobots } from "@/config/site";
-import { previewPerfumes } from "@/modules/catalog/demo/preview-perfumes";
+import { getPerfume } from "@/modules/catalog/server/queries";
 import { PerfumeDetails } from "@/modules/catalog/ui/perfume-details";
 import { previewSearchHref } from "@/modules/search/preview-search";
 
 type PerfumePageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return previewPerfumes.map(({ slug }) => ({ slug }));
-}
-
-export const dynamicParams = false;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PerfumePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const perfume = previewPerfumes.find((entry) => entry.slug === slug);
+  const perfume = await getPerfume(slug);
   return {
     ...(perfume && { title: perfume.name, description: perfume.description }),
     robots: privatePageRobots,
@@ -25,7 +21,7 @@ export async function generateMetadata({ params }: PerfumePageProps): Promise<Me
 
 export default async function PerfumePage({ params }: PerfumePageProps) {
   const { slug } = await params;
-  const perfume = previewPerfumes.find((entry) => entry.slug === slug);
+  const perfume = await getPerfume(slug);
   if (!perfume) notFound();
 
   return (

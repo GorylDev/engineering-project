@@ -1,6 +1,6 @@
-import type { PerfumePreview } from "../preview-types";
+import type { DemoPerfume } from "../preview-types";
 
-export const previewPerfumes: PerfumePreview[] = [
+export const demoPerfumes: DemoPerfume[] = [
   {
     slug: "zielony-swit",
     name: "Zielony świt",

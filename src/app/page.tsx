@@ -4,7 +4,7 @@ import { BriefcaseBusiness, CalendarDays, Moon, Sun, ArrowUpRight } from "lucide
 import { StoreSection } from "@/components/store";
 import heroImage from "../../public/olfunara-flakon.webp";
 import { publicPageMetadata, siteDescription, siteTitle } from "@/config/site";
-import { previewPerfumes } from "@/modules/catalog/demo/preview-perfumes";
+import { getCatalog } from "@/modules/catalog/server/queries";
 import { occasions } from "@/modules/catalog/preview-types";
 import { PerfumeCard } from "@/modules/catalog/ui/perfume-card";
 import { FeaturedPerfumes } from "@/modules/catalog/ui/featured-perfumes";
@@ -24,7 +24,10 @@ const occasionCards = [
   { value: "outdoors", Icon: Sun, description: "Gdy liczy się lekkość" },
 ] as const;
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const previewPerfumes = await getCatalog();
   return (
     <main id="tresc" tabIndex={-1} className="shell">
       <section className="hero" aria-labelledby="hero-title">
@@ -84,8 +87,9 @@ export default function HomePage() {
             <p className="eyebrow">Katalog demonstracyjny</p>
             <h2 id="examples-title">Poznaj różne kompozycje</h2>
             <p>
-              W katalogu znajdziesz {previewPerfumes.length} fikcyjnych kompozycji w ośmiu rodzinach
-              zapachowych.
+              {previewPerfumes.length
+                ? `Liczba fikcyjnych kompozycji w katalogu: ${previewPerfumes.length}`
+                : "Katalog jest jeszcze pusty."}
             </p>
           </div>
           <Link href="/szukaj" className="button button-outline">

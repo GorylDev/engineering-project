@@ -4,6 +4,13 @@ import { PerfumeArtwork } from "./perfume-card";
 import { HeroViewer } from "./hero-viewer";
 import { previewSearchHref } from "@/modules/search/preview-search";
 
+const phases = [
+  ["OPENING", "Otwarcie"],
+  ["HEART", "Serce"],
+  ["BASE", "Baza"],
+  [null, "Bez określonej fazy"],
+] as const;
+
 export function PerfumeDetails({
   perfume,
   familyHref,
@@ -32,7 +39,10 @@ export function PerfumeDetails({
             </div>
             <div>
               <dt>Okazje</dt>
-              <dd>{perfume.occasions.map((occasion) => occasions[occasion]).join(", ")}</dd>
+              <dd>
+                {perfume.occasions.map((occasion) => occasions[occasion]).join(", ") ||
+                  "Brak danych"}
+              </dd>
             </div>
           </dl>
           <Link className="text-link" href={familyHref}>
@@ -44,31 +54,24 @@ export function PerfumeDetails({
         <div className="section-heading">
           <h2 id="notes-title">Jak rozwija się zapach</h2>
         </div>
+        {!perfume.notesComplete && <p>Opis nut jest niepełny.</p>}
         <dl className="guide-grid detail-notes">
-          <div className="guide-card">
-            <dt>Otwarcie</dt>
-            <dd>
-              <Link className="text-link" href={previewSearchHref({ note: perfume.notes.opening })}>
-                {perfume.notes.opening}
-              </Link>
-            </dd>
-          </div>
-          <div className="guide-card">
-            <dt>Serce</dt>
-            <dd>
-              <Link className="text-link" href={previewSearchHref({ note: perfume.notes.heart })}>
-                {perfume.notes.heart}
-              </Link>
-            </dd>
-          </div>
-          <div className="guide-card">
-            <dt>Baza</dt>
-            <dd>
-              <Link className="text-link" href={previewSearchHref({ note: perfume.notes.base })}>
-                {perfume.notes.base}
-              </Link>
-            </dd>
-          </div>
+          {phases.map(([phase, label]) => {
+            const notes = perfume.notes.filter((entry) => entry.phase === phase);
+            if (!notes.length) return null;
+            return (
+              <div key={label} className="guide-card">
+                <dt>{label}</dt>
+                {notes.map(({ name }) => (
+                  <dd key={name}>
+                    <Link className="text-link" href={previewSearchHref({ note: name })}>
+                      {name}
+                    </Link>
+                  </dd>
+                ))}
+              </div>
+            );
+          })}
         </dl>
       </section>
       <section className="home-section detail-offers" aria-labelledby="detail-offers-title">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ViewTransition } from "@/components/motion-ui";
 import { privatePageRobots } from "@/config/site";
-import { previewPerfumes } from "@/modules/catalog/demo/preview-perfumes";
+import { getCatalog } from "@/modules/catalog/server/queries";
 import { families, occasions } from "@/modules/catalog/preview-types";
 import { PerfumeCard } from "@/modules/catalog/ui/perfume-card";
 import {
@@ -14,7 +14,7 @@ import {
   type PreviewFilters,
 } from "@/modules/search/preview-search";
 import { PreviewFiltersPanel } from "@/modules/search/ui/preview-filters";
-import { searchOptions } from "@/modules/search/preview-options";
+import { buildSearchOptions } from "@/modules/search/preview-options";
 
 export const metadata: Metadata = {
   title: "Wyszukiwanie zaawansowane",
@@ -41,6 +41,8 @@ export default async function SearchPage({
 }) {
   const params = await searchParams;
   const filters = readPreviewFilters(params);
+  const previewPerfumes = await getCatalog();
+  const searchOptions = buildSearchOptions(previewPerfumes);
   const perfumes = filterPerfumePreviews(previewPerfumes, filters);
   const page = resultsPage(perfumes, params.page);
   const labels = getFilterLabels(filters);

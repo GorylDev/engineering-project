@@ -27,7 +27,7 @@ export const concentrations = {
   parfum: "Ekstrakt perfum (Parfum)",
 } as const;
 
-export type PerfumePreview = {
+export type DemoPerfume = {
   slug: string;
   name: string;
   family: keyof typeof families;
@@ -35,4 +35,9 @@ export type PerfumePreview = {
   concentration: keyof typeof concentrations;
   description: string;
   notes: { opening: string; heart: string; base: string };
+};
+
+export type PerfumePreview = Omit<DemoPerfume, "notes"> & {
+  notes: { name: string; phase: "OPENING" | "HEART" | "BASE" | null }[];
+  notesComplete: boolean;
 };

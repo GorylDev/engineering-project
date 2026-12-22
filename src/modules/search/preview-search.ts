@@ -52,7 +52,7 @@ export function filterPerfumePreviews(perfumes: PerfumePreview[], filters: Previ
   const exclude = normalize(filters.exclude);
 
   return perfumes.filter((perfume) => {
-    const rawNotes = Object.values(perfume.notes);
+    const rawNotes = perfume.notes.map((entry) => entry.name);
     const notes = rawNotes.map(normalize);
     const searchable = normalize(
       [
@@ -70,7 +70,7 @@ export function filterPerfumePreviews(perfumes: PerfumePreview[], filters: Previ
       (!filters.concentration || perfume.concentration === filters.concentration) &&
       query.every((word) => searchable.includes(word)) &&
       (!note || notes.some((entry) => entry.includes(note))) &&
-      (!exclude || !notes.some((entry) => entry.includes(exclude)))
+      (!exclude || (perfume.notesComplete && !notes.some((entry) => entry.includes(exclude))))
     );
   });
 }

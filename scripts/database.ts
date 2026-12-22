@@ -17,7 +17,9 @@ async function main() {
     databaseUrl: process.env.DATABASE_URL,
   };
   assertNonProductionEnvironment(target);
-  const isTest = ["integration", "e2e", "prepare-test", "reset-test"].includes(action ?? "");
+  const isTest = ["integration", "e2e", "migrate-test", "prepare-test", "reset-test"].includes(
+    action ?? "",
+  );
   const databaseUrl = assertLocalDatabase(
     isTest
       ? { ...target, appEnvironment: "test", databaseUrl: process.env.TEST_DATABASE_URL }
@@ -43,7 +45,7 @@ async function main() {
   if (action === "reset-test") {
     await prisma(["migrate", "reset", "--force"]);
     await prisma(["db", "seed"]);
-  } else if (action === "migrate") {
+  } else if (action === "migrate" || action === "migrate-test") {
     await prisma(["migrate", "deploy"]);
   } else if (action === "seed") {
     await prisma(["db", "seed"]);

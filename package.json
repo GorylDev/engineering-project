@@ -28,6 +28,7 @@
     "test:e2e": "node --conditions=react-server --import tsx scripts/database.ts e2e",
     "test:e2e:errors": "pnpm build && playwright test --config playwright.errors.config.ts",
     "db:migrate": "node --conditions=react-server --import tsx scripts/database.ts migrate",
+    "db:deploy": "node --conditions=react-server --import tsx scripts/deploy-database.ts",
     "db:seed": "node --conditions=react-server --import tsx scripts/database.ts seed",
     "db:test:migrate": "node --conditions=react-server --import tsx scripts/database.ts migrate-test",
     "db:test:prepare": "node --conditions=react-server --import tsx scripts/database.ts prepare-test",

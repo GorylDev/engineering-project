@@ -53,7 +53,7 @@ export async function listDemonstrationPerfumes(database: PrismaClient = getData
 }
 
 function isHostedPreview() {
-  return process.env.VERCEL === "1" && !process.env.DATABASE_URL;
+  return process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
 }
 
 export const getCatalog = cache(async (): Promise<PerfumePreview[]> => {

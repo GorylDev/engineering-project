@@ -52,6 +52,7 @@ blob-report/
 
 # Lokalne ustawienia edytorow i systemu
 .idea/
+.vercel/
 .vscode/
 .vs/
 .DS_Store
